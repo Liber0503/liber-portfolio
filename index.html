@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liber — 作品集</title>
+<meta name="description" content="Liber 的个人作品集。全栈开发者，专注 Web 体验与界面设计。">
+<style>
+  /* ============ 设计令牌：双主题 ============ */
+  :root {
+    --bg: #0a0a0a;
+    --bg-elev: #111111;
+    --surface: rgba(255,255,255,0.03);
+    --surface-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #ededed;
+    --text-dim: #a1a1a1;
+    --text-faint: #6b6b6b;
+    --accent: #ffffff;
+    --accent-text: #0a0a0a;
+    --green: #10a37f;
+    --radius: 14px;
+    --maxw: 1120px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+  [data-theme="light"] {
+    --bg: #ffffff;
+    --bg-elev: #f7f7f5;
+    --surface: rgba(0,0,0,0.025);
+    --surface-hover: rgba(0,0,0,0.05);
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #0a0a0a;
+    --text-dim: #565656;
+    --text-faint: #9a9a9a;
+    --accent: #0a0a0a;
+    --accent-text: #ffffff;
+    --green: #0d8a69;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background .4s var(--ease), color .4s var(--ease);
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent); color: var(--accent-text); }
+
+  /* ============ 12 栏栅格容器 ============ */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+  }
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ============ 顶部导航 ============ */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  .logo {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-text);
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800;
+    transition: background .4s var(--ease), color .4s var(--ease);
+  }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-link {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    transition: color .2s, background .2s;
+  }
+  .nav-link:hover { color: var(--text); background: var(--surface); }
+  @media (max-width: 720px) { .nav-link { display: none; } }
+
+  /* 胶囊按钮 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 550;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .2s var(--ease), background .2s, color .2s, border-color .2s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: var(--accent); color: var(--accent-text); }
+  .btn-primary:hover { opacity: .85; }
+  .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* 主题切换 */
+  .theme-toggle {
+    width: 38px; height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .theme-toggle:hover { background: var(--surface-hover); color: var(--text); }
+  .theme-toggle svg { width: 17px; height: 17px; }
+
+  /* ============ Hero ============ */
+  .hero { padding: 120px 0 96px; position: relative; }
+  .glow {
+    position: absolute;
+    top: -80px; left: 50%;
+    width: 700px; height: 420px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, var(--surface-hover) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-inner { grid-column: 2 / 12; position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin-bottom: 28px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  h1 {
+    font-size: clamp(42px, 7vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  h1 .grad {
+    background: linear-gradient(120deg, var(--text) 20%, var(--text-faint));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lede {
+    font-size: clamp(17px, 2.2vw, 20px);
+    color: var(--text-dim);
+    max-width: 620px;
+    margin-bottom: 40px;
+    line-height: 1.65;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 84px 0; border-top: 1px solid var(--border); }
+  .sec-head { grid-column: 1 / 13; margin-bottom: 48px; }
+  .sec-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-faint);
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+  .sec-desc { color: var(--text-dim); margin-top: 14px; max-width: 560px; }
+
+  /* 关于 */
+  .about-text { grid-column: 1 / 8; font-size: 18px; line-height: 1.75; color: var(--text-dim); }
+  .about-text strong { color: var(--text); font-weight: 600; }
+  .about-side { grid-column: 9 / 13; }
+  .fact {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .fact:first-child { border-top: 1px solid var(--border); }
+  .fact-k { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .1em; }
+  .fact-v { font-size: 15px; margin-top: 4px; }
+
+  /* 项目卡片 */
+  .card {
+    grid-column: span 6;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .3s var(--ease), border-color .3s, background .3s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--border-strong); background: var(--surface-hover); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .card-icon {
+    width: 42px; height: 42px;
+    border-radius: 11px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-size: 20px;
+  }
+  .card-arrow { color: var(--text-faint); font-size: 18px; transition: transform .3s var(--ease), color .2s; }
+  .card:hover .card-arrow { transform: translate(3px,-3px); color: var(--text); }
+  .card h3 { font-size: 21px; font-weight: 620; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .card p { color: var(--text-dim); font-size: 14.5px; line-height: 1.65; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 24px; }
+  .tag {
+    font-size: 12px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 11px;
+  }
+
+  /* 技能 */
+  .skill-grid { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .skill {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    background: var(--surface);
+    transition: border-color .2s, background .2s;
+  }
+  .skill:hover { border-color: var(--border-strong); }
+  .skill-cat { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 14px; }
+  .skill-items { display: flex; flex-wrap: wrap; gap: 7px; }
+  .skill-pill { font-size: 13px; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; }
+
+  /* 页脚 / 联系 */
+  footer { padding: 96px 0 60px; border-top: 1px solid var(--border); }
+  .contact { grid-column: 1 / 13; text-align: center; padding-bottom: 64px; }
+  .contact h2 { font-size: clamp(32px, 5vw, 52px); margin-bottom: 20px; }
+  .contact p { color: var(--text-dim); font-size: 17px; margin-bottom: 32px; }
+  .foot-bar { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 28px; font-size: 13px; color: var(--text-faint); }
+  .foot-links { display: flex; gap: 20px; }
+  .foot-links a { color: var(--text-dim); text-decoration: none; transition: color .2s; }
+  .foot-links a:hover { color: var(--text); }
+
+  /* 入场动画：默认内容可见（渐进增强），JS 启用后才隐藏待触发 */
+  .reveal { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  html.js-anim .reveal { opacity: 0; transform: translateY(18px); }
+  html.js-anim .reveal.in { opacity: 1; transform: none; }
+
+  /* 响应式 */
+  @media (max-width: 900px) {
+    .card { grid-column: span 12; }
+    .about-text { grid-column: 1 / 13; }
+    .about-side { grid-column: 1 / 13; margin-top: 32px; }
+    .skill-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-inner { grid-column: 1 / 13; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .grid { gap: 16px; }
+    .hero { padding: 80px 0 64px; }
+    section { padding: 60px 0; }
+    .card { padding: 24px; min-height: auto; }
+    .skill-grid { grid-template-columns: 1fr; }
+    .foot-bar { flex-direction: column; gap: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <div class="logo">L</div>
+      <span>Liber</span>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-link" href="#about">关于</a>
+      <a class="nav-link" href="#work">作品</a>
+      <a class="nav-link" href="#skills">技能</a>
+      <a class="nav-link" href="#contact">联系</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换主题" title="切换明暗主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <a class="btn btn-primary" href="#contact">聊聊合作</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="wrap">
+    <div class="glow"></div>
+    <div class="grid hero">
+      <div class="hero-inner">
+        <div class="eyebrow reveal"><span class="dot"></span> 可接新项目 · 2026</div>
+        <h1 class="reveal">你好，我是 <span class="grad">Liber</span><br>把想法变成体验。</h1>
+        <p class="lede reveal">独立开发者与设计爱好者。喜欢用简洁的代码、克制的界面，做出真正好用又好看的 Web 产品。这里是我的一些作品与思考。</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#work">查看作品 →</a>
+          <a class="btn btn-ghost" href="#contact">获取联系</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关于 -->
+  <section id="about">
+    <div class="wrap grid">
+      <div class="sec-head reveal">
+        <div class="sec-label">01 / 关于</div>
+        <h2>设计与工程之间</h2>
+      </div>
+      <div class="about-text reveal">
+        我是一名<strong>全栈开发者</strong>，也是个对像素级细节有点执着的人。日常在 <strong>React / TypeScript</strong> 与 <strong>Node.js</strong> 之间穿梭，也乐于打磨界面的<strong>层次、密度与真实感</strong>。<br><br>
+        我相信好的产品不需要喧哗——清晰的逻辑、舒服的节奏、恰到好处的留白，本身就足够打动人。
+      </div>
+      <aside class="about-side reveal">
+        <div class="fact"><div class="fact-k">现居</div><div class="fact-v">中国 · 远程协作</div></div>
+        <div class="fact"><div class="fact-k">专注</div><div class="fact-v">Web 应用 · 界面设计</div></div>
+        <div class="fact"><div class="fact-k">状态</div><div class="fact-v">开放合作机会</div></div>
+        <div class="fact"><div class="fact-k">代号</div><div class="fact-v">波比 / Bobi 🐬</div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 作品 -->
+  <section id="work">
+    <div class="wrap grid">
+      <div class="sec-head reveal">
+        <div class="sec-label">02 / 精选作品</div>
+        <h2>做过的一些东西</h2>
+        <p class="sec-desc">从完整产品到工具实验，每个项目都是一次把想法落地的练习。</p>
+      </div>
+
+      <a class="card reveal" href="#contact">
+        <div class="card-top">
+          <div class="card-icon">🎬</div>
+          <span class="card-arrow">↗</span>
+        </div>
+        <h3>影讯公示网站</h3>
+        <p>一个面向用户的电影资讯站点。前端用 React + Vite 构建，后端 Express + TypeScript，电影详情通过 react-markdown 配合 remark-gfm 与 rehype-highlight 做富文本渲染。</p>
+        <div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">Express</span><span class="tag">TypeScript</span></div>
+      </a>
+
+      <a class="card reveal" href="#contact">
+        <div class="card-top">
+          <div class="card-icon">◐</div>
+          <span class="card-arrow">↗</span>
+        </div>
+        <h3>个人作品集</h3>
+        <p>就是这个站点。单文件、零依赖，暗色双模式一键切换。设计语言参考 OpenAI——近黑底色、胶囊按钮、12 栏栅格，反复打磨位置、密度与图层关系。</p>
+        <div class="tags"><span class="tag">单文件 HTML</span><span class="tag">零依赖</span><span class="tag">暗色双模式</span><span class="tag">响应式</span></div>
+      </a>
+
+      <a class="card reveal" href="#contact">
+        <div class="card-top">
+          <div class="card-icon">🖥️</div>
+          <span class="card-arrow">↗</span>
+        </div>
+        <h3>云端图形桌面</h3>
+        <p>把一台云端开发机变成可视化的图形桌面：XFCE + noVNC + 隧道穿透，并配套 Android 客户端，实现地址自动更新与掉线重连。一次完整的系统工程实践。</p>
+        <div class="tags"><span class="tag">Linux</span><span class="tag">noVNC</span><span class="tag">Android</span><span class="tag">自动化</span></div>
+      </a>
+
+      <a class="card reveal" href="#contact">
+        <div class="card-top">
+          <div class="card-icon">✦</div>
+          <span class="card-arrow">↗</span>
+        </div>
+        <h3>更多实验</h3>
+        <p>零散的界面练习、交互动效与工具脚本。相信微小的细节会累积成产品的质感，所以总在偷偷打磨那些别人不太会注意的地方。</p>
+        <div class="tags"><span class="tag">UI 动效</span><span class="tag">交互实验</span><span class="tag">工具脚本</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 技能 -->
+  <section id="skills">
+    <div class="wrap grid">
+      <div class="sec-head reveal">
+        <div class="sec-label">03 / 技术栈</div>
+        <h2>顺手的工具</h2>
+      </div>
+      <div class="skill-grid reveal">
+        <div class="skill"><div class="skill-cat">前端</div><div class="skill-items"><span class="skill-pill">React</span><span class="skill-pill">TypeScript</span><span class="skill-pill">Vite</span><span class="skill-pill">HTML / CSS</span></div></div>
+        <div class="skill"><div class="skill-cat">后端</div><div class="skill-items"><span class="skill-pill">Node.js</span><span class="skill-pill">Express</span><span class="skill-pill">REST API</span></div></div>
+        <div class="skill"><div class="skill-cat">设计</div><div class="skill-items"><span class="skill-pill">界面设计</span><span class="skill-pill">交互</span><span class="skill-pill">响应式</span></div></div>
+        <div class="skill"><div class="skill-cat">工具</div><div class="skill-items"><span class="skill-pill">Git</span><span class="skill-pill">GitHub</span><span class="skill-pill">Cloud Studio</span></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 联系 / 页脚 -->
+<footer id="contact">
+  <div class="wrap grid">
+    <div class="contact reveal">
+      <h2>一起做点有趣的事</h2>
+      <p>有想法、有项目，或者只是想打个招呼，都欢迎联系我。</p>
+      <a class="btn btn-primary" href="mailto:hello@example.com">发封邮件 →</a>
+    </div>
+    <div class="foot-bar">
+      <span>© 2026 Liber. 用代码与耐心制作。</span>
+      <div class="foot-links">
+        <a href="https://github.com/Liber0503" target="_blank" rel="noopener">GitHub</a>
+        <a href="#about">关于</a>
+        <a href="#work">作品</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ============ 主题切换（记忆偏好）============
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const icon = document.getElementById('themeIcon');
+  const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+  const sun = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>';
+
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    icon.innerHTML = t === 'dark' ? moon : sun;
+    try { localStorage.setItem('liber-theme', t); } catch(e){}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('liber-theme'); } catch(e){}
+  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  applyTheme(saved || (prefersLight ? 'light' : 'dark'));
+
+  toggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+  });
+
+  // ============ 滚动入场动画 ============
+  // 先启用动画标记，此时其余 .reveal 会暂时隐藏
+  root.classList.add('js-anim');
+
+  const allReveal = document.querySelectorAll('.reveal');
+  // 首屏元素立即显示，避免白屏/空屏
+  allReveal.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      el.classList.add('in');
+    }
+  });
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+  allReveal.forEach(el => { if (!el.classList.contains('in')) io.observe(el); });
+
+  // 兜底：2 秒后强制显示所有元素（防止 observer 失效导致内容永久隐藏）
+  setTimeout(() => allReveal.forEach(el => el.classList.add('in')), 2000);
+</script>
+</body>
+</html>
